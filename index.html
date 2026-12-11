@@ -1,0 +1,1726 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><!-- PLAYABLE_TOUCH_PATCH_V1 --><script>
+(function() {
+  if (window.__playableTouchPatchInstalled) return;
+  window.__playableTouchPatchInstalled = true;
+  var origAdd = EventTarget.prototype.addEventListener;
+  var blockedTypes = { touchstart: 1, touchmove: 1, wheel: 1 };
+  EventTarget.prototype.addEventListener = function(type, listener, options) {
+    if (blockedTypes[type]) {
+      if (options === undefined || options === null) {
+        options = { passive: true };
+      } else if (typeof options === 'boolean') {
+        options = { capture: options, passive: true };
+      } else {
+        options = Object.assign({}, options, { passive: true });
+      }
+    }
+    return origAdd.call(this, type, listener, options);
+  };
+})();
+</script><script>window.Intl=window.Intl||{};Intl.t=function(s){return(Intl._locale&&Intl._locale[s])||s;};</script>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Premium Product & eBay Calculator</title>
+  <link rel="icon" type="image/png" href="Product_Calculator.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Sora:wght@500;600;700;800&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+  <style>
+    /* ================= LIQUID GOLD 2027 — UI ONLY =================
+       All calculations, text and logic unchanged.                  */
+
+    :root {
+      --gold-1: #FFF3C4;
+      --gold-2: #FFD34D;
+      --gold-3: #F5A623;
+      --gold-4: #B8860B;
+      --bg: #06060a;
+      --bg-2: #0b0b12;
+      --text: #F4F2EC;
+      --text-2: #A9A9B6;
+      --success: #34D399;
+      --error: #F87171;
+      --stroke: rgba(255, 211, 77, 0.16);
+      --stroke-strong: rgba(255, 211, 77, 0.45);
+      --field: rgba(10, 10, 16, 0.65);
+      --r-lg: 26px;
+      --r-md: 18px;
+      --r-sm: 12px;
+      --font-display: 'Sora', system-ui, sans-serif;
+      --font-body: 'Manrope', 'Inter', system-ui, sans-serif;
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: var(--font-body);
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      line-height: 1.55;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* ---------- Ambient background (pure CSS, GPU-friendly) ---------- */
+    .aurora {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      overflow: hidden;
+      pointer-events: none;
+    }
+    .aurora .orb {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(90px);
+      opacity: 0.55;
+      will-change: transform;
+    }
+    .orb.o1 {
+      width: 55vmax; height: 55vmax; top: -20vmax; left: -15vmax;
+      background: radial-gradient(circle, rgba(255, 211, 77, 0.16), transparent 65%);
+      animation: drift1 26s ease-in-out infinite alternate;
+    }
+    .orb.o2 {
+      width: 48vmax; height: 48vmax; bottom: -18vmax; right: -12vmax;
+      background: radial-gradient(circle, rgba(245, 166, 35, 0.13), transparent 65%);
+      animation: drift2 32s ease-in-out infinite alternate;
+    }
+    .orb.o3 {
+      width: 34vmax; height: 34vmax; top: 40%; left: 55%;
+      background: radial-gradient(circle, rgba(120, 90, 255, 0.07), transparent 65%);
+      animation: drift3 38s ease-in-out infinite alternate;
+    }
+    @keyframes drift1 { to { transform: translate(9vmax, 7vmax) scale(1.12); } }
+    @keyframes drift2 { to { transform: translate(-8vmax, -6vmax) scale(1.08); } }
+    @keyframes drift3 { to { transform: translate(-10vmax, 5vmax) scale(0.9); } }
+
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      background:
+        linear-gradient(rgba(255, 211, 77, 0.035) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255, 211, 77, 0.035) 1px, transparent 1px);
+      background-size: 56px 56px;
+      mask-image: radial-gradient(ellipse 90% 70% at 50% 0%, #000 20%, transparent 75%);
+      -webkit-mask-image: radial-gradient(ellipse 90% 70% at 50% 0%, #000 20%, transparent 75%);
+    }
+    body::after {
+      content: '';
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      opacity: 0.5;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 0.04 0'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)'/%3E%3C/svg%3E");
+    }
+
+    /* ---------- Layout ---------- */
+    .container {
+      position: relative;
+      z-index: 1;
+      width: min(1180px, 100% - 2.5rem);
+      margin-inline: auto;
+      padding: 3rem 0 2rem;
+    }
+
+    /* ---------- Header ---------- */
+    header {
+      text-align: center;
+      margin-bottom: 1.75rem;
+      animation: fadeDown 0.9s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+    .header-content {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.9rem;
+    }
+    .crown-badge {
+      width: 64px; height: 64px;
+      display: grid; place-items: center;
+      font-size: 1.6rem;
+      color: #1a1200;
+      border-radius: 20px;
+      background: linear-gradient(135deg, var(--gold-1), var(--gold-2) 45%, var(--gold-3));
+      box-shadow:
+        0 0 0 1px rgba(255, 211, 77, 0.35),
+        0 12px 40px -8px rgba(255, 199, 7, 0.45),
+        inset 0 1px 0 rgba(255, 255, 255, 0.6);
+      animation: badgeIn 1s cubic-bezier(0.22, 1, 0.36, 1) 0.1s both, glowPulse 4.5s ease-in-out 1.5s infinite;
+    }
+    h1 {
+      font-family: var(--font-display);
+      font-size: clamp(1.6rem, 5vw, 2.6rem);
+      font-weight: 800;
+      line-height: 1.15;
+      letter-spacing: -0.03em;
+      background: linear-gradient(110deg, var(--gold-1) 15%, var(--gold-2) 38%, #FFFBEA 50%, var(--gold-2) 62%, var(--gold-3) 85%);
+      background-size: 220% 100%;
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      animation: shine 7s linear infinite;
+    }
+    @keyframes shine { to { background-position: -220% 0; } }
+
+    /* ---------- Tap-to-copy logo header ---------- */
+    .copyable {
+      cursor: pointer;
+      -webkit-tap-highlight-color: transparent;
+      border-radius: 20px;
+      padding: 0.4rem 1rem;
+      transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), filter 0.25s ease;
+    }
+    .copyable:hover { filter: drop-shadow(0 0 18px rgba(255, 211, 77, 0.25)); }
+    .copyable:active { transform: scale(0.965); }
+    .copy-hint {
+      font-size: 0.75rem;
+      color: var(--text-2);
+      opacity: 0.55;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      font-weight: 600;
+      transition: opacity 0.3s ease, color 0.3s ease;
+    }
+    .copy-hint i { margin-right: 0.35rem; }
+    .copyable:hover .copy-hint { opacity: 1; color: var(--gold-2); }
+    @keyframes badgeIn { from { opacity: 0; transform: scale(0.5) rotate(-12deg); } }
+    @keyframes glowPulse { 0%, 100% { box-shadow: 0 0 0 1px rgba(255,211,77,0.35), 0 12px 40px -8px rgba(255,199,7,0.45), inset 0 1px 0 rgba(255,255,255,0.6);} 50% { box-shadow: 0 0 0 1px rgba(255,211,77,0.5), 0 16px 60px -6px rgba(255,199,7,0.65), inset 0 1px 0 rgba(255,255,255,0.6);} }
+    @keyframes fadeDown { from { opacity: 0; transform: translateY(-22px); } }
+
+    /* ---------- Exchange rate pill ---------- */
+    .exchange-wrap {
+      position: relative;
+      z-index: 50;
+      max-width: 560px;
+      margin: 0 auto 1.75rem;
+      animation: fadeDown 0.9s cubic-bezier(0.22, 1, 0.36, 1) 0.15s both;
+    }
+    .exchange-rate {
+      position: relative;
+      width: 100%;
+      padding: 0.85rem 2.6rem 0.85rem 1.4rem;
+      border-radius: 999px;
+      text-align: center;
+      font-weight: 600;
+      font-size: 0.95rem;
+      color: var(--text);
+      cursor: pointer;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+      background: linear-gradient(160deg, rgba(255,255,255,0.05), rgba(255,255,255,0.02));
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid var(--stroke);
+      box-shadow: 0 10px 34px -14px rgba(0,0,0,0.8);
+      transition: border-color 0.3s ease, box-shadow 0.3s ease, transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .exchange-rate:hover {
+      border-color: var(--stroke-strong);
+      box-shadow: 0 10px 34px -14px rgba(0,0,0,0.8), 0 0 24px -6px rgba(255,211,77,0.35);
+    }
+    .exchange-rate:active { transform: scale(0.985); }
+    .exchange-rate i { color: var(--gold-2); margin-right: 0.5rem; }
+    .exchange-rate .menu-caret {
+      position: absolute;
+      right: 1.15rem; top: 50%;
+      margin: 0;
+      transform: translateY(-50%);
+      font-size: 0.78rem;
+      opacity: 0.8;
+      transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .exchange-rate.menu-open .menu-caret { transform: translateY(-50%) rotate(180deg); }
+
+    .loading {
+      display: inline-block;
+      width: 0.95rem; height: 0.95rem;
+      margin-left: 0.5rem;
+      vertical-align: -2px;
+      border: 2px solid rgba(255, 211, 77, 0.25);
+      border-top-color: var(--gold-2);
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* ---------- Floating market menu (opens from the exchange pill) ---------- */
+    .market-scrim {
+      position: fixed;
+      inset: 0;
+      background: rgba(3, 3, 6, 0.55);
+      -webkit-backdrop-filter: blur(2px);
+      backdrop-filter: blur(2px);
+      opacity: 0;
+      visibility: hidden;
+      transition: opacity 0.25s ease, visibility 0.25s;
+      z-index: 40;
+    }
+    .market-scrim.open { opacity: 1; visibility: visible; }
+    .market-menu {
+      position: absolute;
+      top: calc(100% + 0.7rem);
+      left: 50%;
+      width: min(100%, 300px);
+      padding: 0.5rem;
+      border-radius: var(--r-md);
+      background: #0e0e15;
+      border: 1px solid var(--stroke-strong);
+      box-shadow: 0 28px 60px -18px rgba(0,0,0,0.95), 0 0 0 1px rgba(255,211,77,0.05), 0 0 44px -14px rgba(255,211,77,0.45);
+      z-index: 60;
+      opacity: 0;
+      visibility: hidden;
+      transform: translateX(-50%) translateY(-8px) scale(0.96);
+      transform-origin: top center;
+      transition: opacity 0.22s ease, transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), visibility 0.22s;
+    }
+    .market-menu::before {
+      content: '';
+      position: absolute;
+      top: -7px; left: 50%;
+      width: 14px; height: 14px;
+      transform: translateX(-50%) rotate(45deg);
+      background: #0e0e15;
+      border-left: 1px solid var(--stroke-strong);
+      border-top: 1px solid var(--stroke-strong);
+    }
+    .market-menu.open {
+      opacity: 1;
+      visibility: visible;
+      transform: translateX(-50%) translateY(0) scale(1);
+    }
+    .market-option {
+      display: flex;
+      align-items: center;
+      gap: 0.7rem;
+      padding: 0.8rem 0.95rem;
+      border-radius: 12px;
+      cursor: pointer;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+      font-weight: 700;
+      font-size: 0.92rem;
+      color: var(--text-2);
+      transition: background 0.25s ease, color 0.25s ease;
+    }
+    .market-option + .market-option { margin-top: 0.25rem; }
+    .market-option:hover { background: rgba(255, 211, 77, 0.08); color: var(--text); }
+    .market-option.active {
+      background: linear-gradient(160deg, rgba(255, 211, 77, 0.16), rgba(255, 211, 77, 0.05));
+      color: var(--text);
+      box-shadow: inset 0 0 0 1px rgba(255, 211, 77, 0.35);
+    }
+    .market-option.active::after {
+      content: '✓';
+      margin-left: auto;
+      color: var(--gold-2);
+      font-weight: 800;
+    }
+    .market-flag { font-size: 1.15rem; line-height: 1; }
+
+    /* ---------- Service selector ---------- */
+    .service-selector {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1rem;
+      margin-bottom: 2rem;
+      max-width: 720px;
+      margin-inline: auto;
+    }
+    .service-card {
+      position: relative;
+      border-radius: var(--r-md);
+      padding: 1.05rem 1.15rem;
+      cursor: pointer;
+      user-select: none;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.85rem;
+      font-weight: 600;
+      font-size: 0.95rem;
+      color: var(--text-2);
+      background: linear-gradient(160deg, rgba(255,255,255,0.045), rgba(255,255,255,0.015));
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.35s ease, color 0.35s ease, box-shadow 0.35s ease, background 0.35s ease;
+    }
+    .service-card:hover {
+      transform: translateY(-3px);
+      border-color: var(--stroke-strong);
+      color: var(--text);
+    }
+    .service-card.active {
+      border-color: var(--stroke-strong);
+      background: linear-gradient(160deg, rgba(255, 211, 77, 0.14), rgba(255, 211, 77, 0.04));
+      color: var(--text);
+      box-shadow: 0 0 34px -6px rgba(255, 211, 77, 0.28), inset 0 0 24px rgba(255, 211, 77, 0.05);
+      transform: translateY(-2px);
+    }
+    .service-card.active::after {
+      content: '';
+      position: absolute;
+      top: 10px; right: 10px;
+      width: 8px; height: 8px;
+      border-radius: 50%;
+      background: var(--gold-2);
+      box-shadow: 0 0 10px var(--gold-2);
+      animation: blink 2.2s ease-in-out infinite;
+    }
+    @keyframes blink { 0%, 100% { opacity: 1; } 50% { opacity: 0.35; } }
+    .service-logo {
+      width: 38px; height: 38px;
+      border-radius: 11px;
+      display: flex; align-items: center; justify-content: center;
+      font-weight: 800; font-size: 0.7rem;
+      flex-shrink: 0;
+      letter-spacing: 0.02em;
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.25), 0 6px 18px -6px rgba(0,0,0,0.7);
+      transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .service-card:hover .service-logo { transform: scale(1.08) rotate(-4deg); }
+    .logo-sg { background: linear-gradient(135deg, #1e3a8a, #0ea5e9); color: #fff; }
+    .logo-ip { background: linear-gradient(135deg, #b91c1c, #ef4444); color: #fff; }
+
+    /* ---------- Calculator grid & cards ---------- */
+    .calculator-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr));
+      gap: 1.75rem;
+      margin-bottom: 2rem;
+    }
+
+    .card {
+      position: relative;
+      border-radius: var(--r-lg);
+      padding: 2rem;
+      background: linear-gradient(165deg, rgba(255, 255, 255, 0.05), rgba(255, 255, 255, 0.015) 55%);
+      backdrop-filter: blur(22px);
+      -webkit-backdrop-filter: blur(22px);
+      transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.45s ease;
+      overflow: hidden;
+    }
+    .card::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      padding: 1px;
+      background: linear-gradient(165deg, rgba(255, 211, 77, 0.55), rgba(255, 211, 77, 0.07) 30%, rgba(255, 255, 255, 0.05) 55%, rgba(255, 211, 77, 0.3));
+      -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+      -webkit-mask-composite: xor;
+      mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+      mask-composite: exclude;
+      pointer-events: none;
+    }
+    .card::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      background: radial-gradient(520px circle at var(--mx, 50%) var(--my, 0%), rgba(255, 211, 77, 0.09), transparent 45%);
+      opacity: 0;
+      transition: opacity 0.45s ease;
+      pointer-events: none;
+    }
+    .card:hover { transform: translateY(-6px); box-shadow: 0 30px 70px -30px rgba(255, 211, 77, 0.25); }
+    .card:hover::after { opacity: 1; }
+
+    .card h2 {
+      font-family: var(--font-display);
+      font-size: 1.3rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: var(--text);
+      margin-bottom: 1.75rem;
+      padding-bottom: 1.1rem;
+      display: flex;
+      align-items: center;
+      gap: 0.85rem;
+      border-bottom: 1px solid var(--stroke);
+      position: relative;
+    }
+    .card h2::after {
+      content: '';
+      position: absolute;
+      left: 0; bottom: -1px;
+      width: 64px; height: 2px;
+      border-radius: 2px;
+      background: linear-gradient(90deg, var(--gold-2), transparent);
+    }
+    .card h2 i {
+      width: 40px; height: 40px;
+      display: grid; place-items: center;
+      font-size: 1rem;
+      color: var(--gold-2);
+      border-radius: 12px;
+      background: rgba(255, 211, 77, 0.1);
+      border: 1px solid rgba(255, 211, 77, 0.2);
+      text-shadow: 0 0 12px rgba(255, 211, 77, 0.5);
+      flex-shrink: 0;
+    }
+
+    /* ---------- Inputs ---------- */
+    .input-group { margin-bottom: 1.4rem; position: relative; }
+
+    label {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      margin-bottom: 0.55rem;
+      color: var(--text-2);
+      font-size: 0.85rem;
+      font-weight: 600;
+      letter-spacing: 0.01em;
+      transition: color 0.3s ease;
+    }
+    .input-group:focus-within label { color: var(--gold-2); }
+    label i { color: var(--gold-3); font-size: 0.9rem; }
+
+    input[type="text"],
+    input[type="number"] {
+      width: 100%;
+      padding: 0.85rem 1.1rem;
+      background: var(--field);
+      border: 1px solid rgba(255, 211, 77, 0.14);
+      border-radius: 14px;
+      color: var(--gold-1);
+      font-family: var(--font-body);
+      font-size: 1.02rem;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      transition: border-color 0.3s ease, box-shadow 0.3s ease, background 0.3s ease, transform 0.3s ease;
+    }
+    input::placeholder { color: rgba(255, 255, 255, 0.28); font-weight: 400; }
+    input[type="text"]:focus,
+    input[type="number"]:focus {
+      outline: none;
+      border-color: var(--gold-2);
+      background: rgba(12, 12, 18, 0.85);
+      box-shadow: 0 0 0 4px rgba(255, 211, 77, 0.12), 0 0 24px -4px rgba(255, 211, 77, 0.35);
+      transform: translateY(-1px);
+    }
+    input[type="number"]::-webkit-outer-spin-button,
+    input[type="number"]::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+
+    /* ---------- Slider ---------- */
+    .slider-container { margin: 1.1rem 0 0.4rem; }
+
+    .slider {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 8px;
+      border-radius: 99px;
+      background: linear-gradient(90deg, var(--gold-3), var(--gold-2) var(--fill, 12.5%), rgba(255, 255, 255, 0.08) var(--fill, 12.5%));
+      outline: none;
+      cursor: pointer;
+    }
+    .slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      width: 24px; height: 24px;
+      background: linear-gradient(135deg, var(--gold-1), var(--gold-3));
+      border: 2px solid #1a1200;
+      border-radius: 50%;
+      cursor: pointer;
+      box-shadow: 0 0 0 4px rgba(255, 211, 77, 0.15), 0 0 18px rgba(255, 211, 77, 0.6);
+      transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.25s ease;
+    }
+    .slider::-webkit-slider-thumb:hover { transform: scale(1.25); box-shadow: 0 0 0 6px rgba(255, 211, 77, 0.22), 0 0 26px rgba(255, 211, 77, 0.8); }
+    .slider::-moz-range-thumb {
+      width: 24px; height: 24px;
+      background: linear-gradient(135deg, var(--gold-1), var(--gold-3));
+      border: 2px solid #1a1200;
+      border-radius: 50%;
+      cursor: pointer;
+      box-shadow: 0 0 0 4px rgba(255, 211, 77, 0.15), 0 0 18px rgba(255, 211, 77, 0.6);
+      transition: transform 0.25s ease;
+    }
+    .slider::-moz-range-thumb:hover { transform: scale(1.25); }
+
+    /* ---------- Results ---------- */
+    .result-group {
+      position: relative;
+      background: rgba(6, 6, 10, 0.55);
+      border: 1px solid var(--stroke);
+      border-radius: var(--r-md);
+      padding: 0.6rem 1.25rem;
+      margin-top: 1.5rem;
+      backdrop-filter: blur(8px);
+    }
+    .result-group::before {
+      content: '';
+      position: absolute;
+      top: 14px; bottom: 14px; left: 0;
+      width: 3px;
+      border-radius: 3px;
+      background: linear-gradient(180deg, var(--gold-2), transparent);
+      opacity: 0.7;
+    }
+    .result {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 0.65rem 0;
+      color: var(--text-2);
+      font-size: 0.92rem;
+      font-weight: 500;
+    }
+    .result + .result { border-top: 1px dashed rgba(255, 211, 77, 0.12); }
+    .result span:last-child {
+      color: var(--gold-1);
+      font-weight: 800;
+      font-size: 1.02rem;
+      font-variant-numeric: tabular-nums;
+      text-shadow: 0 0 14px rgba(255, 211, 77, 0.25);
+    }
+    .result i { margin-right: 0.55rem; color: var(--gold-3); font-size: 0.85rem; }
+
+    /* ---------- Profit ---------- */
+    .profit {
+      margin-top: 1.5rem;
+      padding: 1.1rem;
+      border-radius: var(--r-md);
+      font-family: var(--font-display);
+      font-size: 1.2rem;
+      font-weight: 800;
+      text-align: center;
+      letter-spacing: -0.01em;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+      border: 1px solid transparent;
+      transition: all 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+      position: relative;
+      overflow: hidden;
+    }
+    .profit .profit-alt {
+      font-size: 0.88rem;
+      font-weight: 700;
+      opacity: 0.8;
+      letter-spacing: 0;
+    }
+    .profit.positive {
+      background: linear-gradient(160deg, rgba(52, 211, 153, 0.14), rgba(52, 211, 153, 0.04));
+      color: var(--success);
+      border-color: rgba(52, 211, 153, 0.35);
+      box-shadow: 0 0 34px -6px rgba(52, 211, 153, 0.3), inset 0 0 30px rgba(52, 211, 153, 0.05);
+    }
+    .profit.negative {
+      background: linear-gradient(160deg, rgba(248, 113, 113, 0.14), rgba(248, 113, 113, 0.04));
+      color: var(--error);
+      border-color: rgba(248, 113, 113, 0.35);
+      box-shadow: 0 0 34px -6px rgba(248, 113, 113, 0.3), inset 0 0 30px rgba(248, 113, 113, 0.05);
+    }
+    .profit.positive::before,
+    .profit.negative::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(110deg, transparent 30%, rgba(255, 255, 255, 0.07) 50%, transparent 70%);
+      background-size: 220% 100%;
+      animation: shine 3.6s linear infinite;
+      pointer-events: none;
+    }
+
+    /* ---------- Notification toast ---------- */
+    .notification {
+      position: fixed;
+      bottom: 2rem;
+      right: 2rem;
+      padding: 1rem 1.4rem;
+      background: rgba(16, 16, 24, 0.85);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border: 1px solid var(--stroke-strong);
+      border-radius: 16px;
+      color: var(--text);
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      transform: translateX(calc(100% + 3rem));
+      animation: slideIn 0.45s cubic-bezier(0.22, 1, 0.36, 1) forwards, slideOut 0.4s cubic-bezier(0.55, 0, 1, 0.45) 3s forwards;
+      z-index: 50;
+      box-shadow: 0 20px 50px -12px rgba(0, 0, 0, 0.8), 0 0 30px -8px rgba(255, 211, 77, 0.25);
+    }
+    .notification i { font-size: 1.2rem; }
+    .notification.success i { color: var(--success); }
+    .notification.error i { color: var(--error); }
+    @keyframes slideIn { to { transform: translateX(0); } }
+    @keyframes slideOut { to { transform: translateX(calc(100% + 3rem)); } }
+
+    /* ---------- Footer ---------- */
+    footer {
+      text-align: center;
+      padding: 1.6rem;
+      color: var(--text-2);
+      font-size: 0.85rem;
+      letter-spacing: 0.01em;
+      border-radius: var(--r-md);
+      border: 1px solid var(--stroke);
+      background: linear-gradient(160deg, rgba(255,255,255,0.03), rgba(255,255,255,0.01));
+      backdrop-filter: blur(14px);
+    }
+
+    /* ---------- Reveal on scroll ---------- */
+    .reveal { opacity: 0; transform: translateY(26px); transition: opacity 0.8s cubic-bezier(0.22, 1, 0.36, 1), transform 0.8s cubic-bezier(0.22, 1, 0.36, 1); }
+    .reveal.in { opacity: 1; transform: none; }
+    .reveal:nth-child(2) { transition-delay: 0.1s; }
+
+    /* ---------- Responsive ---------- */
+    @media (max-width: 768px) {
+      .container { padding: 1.5rem 0 1.5rem; }
+      .card { padding: 1.4rem; }
+      .card h2 { font-size: 1.1rem; }
+      .result, label { font-size: 0.85rem; }
+      .profit { font-size: 1.05rem; }
+      .notification {
+        left: 1rem; right: 1rem; bottom: 1rem;
+        transform: translateY(calc(100% + 2rem));
+      }
+      @keyframes slideIn { to { transform: translateY(0); } }
+      @keyframes slideOut { to { transform: translateY(calc(100% + 2rem)); } }
+    }
+    @media (max-width: 600px) { .service-selector { grid-template-columns: 1fr; } }
+
+    ::selection { background: var(--gold-2); color: #1a1200; }
+
+    /* ---------- Accessibility: reduced motion ---------- */
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
+      .reveal { opacity: 1; transform: none; }
+    }
+  /* ===== LABEL TOOL — side floating window (isolated; calculator untouched) ===== */
+.lt-launcher{position:fixed;left:18px;bottom:18px;z-index:9000;display:flex;align-items:center;gap:.5rem;
+  padding:.7rem 1rem;border-radius:999px;cursor:pointer;font-family:var(--font-body);font-weight:700;font-size:.9rem;
+  color:#1a1200;background:linear-gradient(135deg,var(--gold-1),var(--gold-2) 45%,var(--gold-3));
+  border:1px solid rgba(255,211,77,.5);box-shadow:0 10px 30px -8px rgba(255,199,7,.5);
+  transition:transform .25s cubic-bezier(.22,1,.36,1),box-shadow .25s ease;user-select:none;-webkit-tap-highlight-color:transparent}
+.lt-launcher:hover{transform:translateY(-2px);box-shadow:0 14px 38px -8px rgba(255,199,7,.7)}
+.lt-launcher:active{transform:scale(.97)}
+.lt-launcher i{font-size:1rem}
+@media(max-width:600px){.lt-launcher{left:12px;bottom:12px;padding:.6rem .85rem;font-size:.82rem}}
+
+.lt-backdrop{position:fixed;inset:0;background:rgba(3,3,6,.55);-webkit-backdrop-filter:blur(2px);backdrop-filter:blur(2px);
+  opacity:0;visibility:hidden;transition:opacity .28s ease,visibility .28s;z-index:9400}
+.lt-backdrop.open{opacity:1;visibility:visible}
+
+.lt-panel{position:fixed;top:0;right:0;height:100dvh;width:min(430px,100%);z-index:9500;
+  background:linear-gradient(180deg,#0c0c13,#0a0a10);border-left:1px solid var(--stroke-strong);
+  box-shadow:-30px 0 70px -30px rgba(0,0,0,.9);transform:translateX(105%);transition:transform .32s cubic-bezier(.22,1,.36,1);
+  display:flex;flex-direction:column;color:var(--text);font-family:var(--font-body)}
+.lt-panel.open{transform:translateX(0)}
+.lt-head{display:flex;align-items:center;gap:.6rem;padding:1rem 1.1rem;border-bottom:1px solid var(--stroke)}
+.lt-head h3{font-family:var(--font-display);font-size:1.05rem;font-weight:800;letter-spacing:-.01em;flex:1;
+  background:linear-gradient(110deg,var(--gold-1),var(--gold-2),var(--gold-3));-webkit-background-clip:text;background-clip:text;color:transparent}
+.lt-x{width:34px;height:34px;display:grid;place-items:center;border-radius:10px;cursor:pointer;color:var(--text-2);
+  border:1px solid rgba(255,255,255,.1);background:rgba(255,255,255,.04);transition:.25s}
+.lt-x:hover{color:var(--gold-2);border-color:var(--stroke-strong)}
+.lt-body{padding:1rem 1.1rem;overflow-y:auto;flex:1}
+.lt-sub{font-size:.8rem;color:var(--text-2);margin-bottom:.9rem;line-height:1.5}
+.lt-drop{border:1.5px dashed rgba(255,211,77,.35);border-radius:16px;padding:1.4rem 1rem;text-align:center;cursor:pointer;
+  background:rgba(255,211,77,.03);transition:.25s}
+.lt-drop:hover,.lt-drop.drag{border-color:var(--gold-2);background:rgba(255,211,77,.08)}
+.lt-drop i{font-size:1.6rem;color:var(--gold-2);margin-bottom:.4rem;display:block}
+.lt-drop b{font-size:.92rem}
+.lt-drop span{display:block;font-size:.75rem;color:var(--text-2);margin-top:.25rem}
+.lt-list{margin-top:1rem;display:flex;flex-direction:column;gap:.6rem}
+.lt-item{border:1px solid var(--stroke);border-radius:14px;padding:.7rem .8rem;background:rgba(255,255,255,.03)}
+.lt-item .lt-name{font-size:.82rem;font-weight:700;word-break:break-all}
+.lt-item .lt-status{font-size:.76rem;margin-top:.3rem;display:flex;align-items:center;gap:.4rem;line-height:1.35}
+.lt-item .lt-status.ok{color:var(--success)}
+.lt-item .lt-status.err{color:var(--error)}
+.lt-item .lt-status.wait{color:var(--text-2)}
+.lt-item .lt-dl{display:inline-flex;align-items:center;gap:.4rem;margin-top:.55rem;font-size:.78rem;font-weight:700;
+  padding:.45rem .8rem;border-radius:10px;text-decoration:none;color:#1a1200;
+  background:linear-gradient(135deg,var(--gold-1),var(--gold-3));border:1px solid rgba(255,211,77,.5)}
+.lt-item .lt-dl:hover{filter:brightness(1.06)}
+.lt-foot{padding:.8rem 1.1rem;border-top:1px solid var(--stroke);font-size:.72rem;color:var(--text-2);line-height:1.5}
+.lt-spin{width:14px;height:14px;border:2px solid rgba(255,211,77,.25);border-top-color:var(--gold-2);border-radius:50%;
+  display:inline-block;animation:ltspin .8s linear infinite}
+@keyframes ltspin{to{transform:rotate(360deg)}}
+
+</style>
+</head>
+<body>
+  <div class="aurora"><div class="orb o1"></div><div class="orb o2"></div><div class="orb o3"></div></div>
+
+  <div class="container">
+    <header>
+      <div class="header-content copyable" onclick="copyCalcSummary()" title="Tap to copy price summary">
+        <div class="crown-badge"><i class="fas fa-crown"></i></div>
+        <h1>Premium Product & eBay Calculator</h1>
+        <div class="copy-hint"><i class="far fa-copy"></i></div>
+      </div>
+    </header>
+
+    <!-- ===== Exchange rate pill — tap to switch currency (US / UK) ===== -->
+    <div id="marketScrim" class="market-scrim" onclick="closeMarketMenu()"></div>
+    <div class="exchange-wrap">
+      <div id="exchangeRate" class="exchange-rate" onclick="toggleMarketMenu(event)" title="Tap to change currency">
+        <i class="fas fa-sync-alt"></i>
+        Fetching current exchange rate...
+        <span class="loading"></span>
+      </div>
+      <div id="marketMenu" class="market-menu">
+        <div class="market-option active" id="market-us" onclick="selectMarket('us')">
+          <span class="market-flag">🇺🇸</span>
+          <span>US Market · USD</span>
+        </div>
+        <div class="market-option" id="market-uk" onclick="selectMarket('uk')">
+          <span class="market-flag">🇬🇧</span>
+          <span>UK Market · GBP</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="service-selector">
+      <div class="service-card active" id="card-shipglobal" onclick="selectNewService('shipglobal')">
+        <div class="service-logo logo-sg">SG</div>
+        <span>ShipGlobal Packet</span>
+      </div>
+      <div class="service-card" id="card-indiapost" onclick="selectNewService('indiapost')">
+        <div class="service-logo logo-ip">IP</div>
+        <span>IndiaPost Tracked Packet</span>
+      </div>
+    </div>
+
+    <div class="calculator-grid">
+      <div class="card reveal">
+        <h2>
+          <i class="fas fa-box-open"></i>
+          Product Price Calculator
+        </h2>
+
+        <div class="input-group">
+          <label>
+            <i class="fas fa-tag"></i>
+            Product Base Price (INR)
+          </label>
+          <input
+            type="text"
+            id="basePrice"
+            placeholder="Enter base price"
+            inputmode="decimal"
+            autocomplete="off"
+            oninput="calculatePrice()"
+          >
+        </div>
+
+        <div class="input-group">
+          <label>
+            <i class="fas fa-weight"></i>
+            Product Weight (grams)
+          </label>
+          <input
+            type="text"
+            id="weight"
+            placeholder="Enter exact weight (e.g., 50, 100)"
+            inputmode="decimal"
+            autocomplete="off"
+            oninput="calculatePrice()"
+          >
+        </div>
+
+        <div class="result-group">
+          <div class="result" id="shippingPrice">
+            <span><i class="fas fa-plane-departure"></i>Shipping Price</span>
+            <span>₹0.00</span>
+          </div>
+          <div class="result" id="finalPriceINR">
+            <span><i class="fas fa-rupee-sign"></i>Final Price (INR)</span>
+            <span>₹0.00</span>
+          </div>
+          <div class="result" id="finalPriceUSD">
+            <span><i class="fas fa-dollar-sign"></i>Final Price (USD)</span>
+            <span>$0.00</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="card reveal">
+        <h2>
+          <i class="fab fa-ebay"></i>
+          eBay Fee Calculator
+        </h2>
+
+        <div class="input-group">
+          <label>
+            <i class="fas fa-coins"></i>
+            <span id="itemCostLabel">Item Cost (USD)</span>
+          </label>
+          <input
+            type="number"
+            id="itemCost"
+            placeholder="Enter item cost"
+            step="1"
+            oninput="calculateEbayFee()"
+          >
+        </div>
+
+        <div class="input-group">
+          <label>
+            <i class="fas fa-hand-holding-usd"></i>
+            <span id="soldPriceLabel">Sold Price (USD)</span>
+          </label>
+          <input
+            type="number"
+            id="soldPrice"
+            placeholder="Enter sold price"
+            step="1"
+            oninput="calculateEbayFee()"
+          >
+        </div>
+
+        <div class="input-group">
+          <label>
+            <i class="fas fa-fire"></i>
+            Promoted Ad Rate: <span id="adRateValue">12.5%</span>
+          </label>
+          <div class="slider-container">
+            <input
+              type="range"
+              id="adRate"
+              class="slider"
+              min="0"
+              max="100"
+              step="0.1"
+              value="12.5"
+              oninput="updateAdRate(this.value)"
+            >
+          </div>
+        </div>
+
+        <div class="result-group">
+          <div class="result" id="totalFVF">
+            <span><i class="fas fa-percentage"></i>Final Value Fee</span>
+            <span>$0.00</span>
+          </div>
+          <div class="result" id="transactionFee">
+            <span><i class="fas fa-credit-card"></i>Transaction Fee</span>
+            <span>$0.00</span>
+          </div>
+          <div class="result" id="adFee">
+            <span><i class="fas fa-bullhorn"></i>Promoted Ad Fee</span>
+            <span>$0.00</span>
+          </div>
+          <div class="result" id="totalFee">
+            <span><i class="fas fa-receipt"></i>Total Fee</span>
+            <span>$0.00</span>
+          </div>
+        </div>
+
+        <div id="profit" class="profit">
+          <i class="fas fa-chart-line"></i>
+          <span>Profit After Fees: $0.00</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="container" style="padding-top: 0;">
+    <footer class="reveal">
+      &copy; 2026 Premium Liquid Gold Product Calculator. All rights reserved. 👑
+    </footer>
+  </div>
+
+  <script>
+    /* =====================================================================
+       STATE
+       exchangeRate = 1 USD -> INR (adjusted: -2 -0.4199)
+       gbpRate      = 1 GBP -> INR (adjusted: -5, as requested)
+       currentMarket = 'us' | 'uk'
+    ===================================================================== */
+    let exchangeRate = 0;
+    let gbpRate = 0;
+    let currentMarket = 'us';  // default = USD (as requested)
+    let currentService = localStorage.getItem('selectedShippingService') || 'shipglobal';
+
+    function isUK() { return currentMarket === 'uk'; }
+    function activeRate() { return isUK() ? gbpRate : exchangeRate; }
+    function currencyCode() { return isUK() ? 'GBP' : 'USD'; }
+    function currencySymbol() { return isUK() ? '£' : '$'; }
+    function currencyIcon() { return isUK() ? 'fa-sterling-sign' : 'fa-dollar-sign'; }
+
+    async function fetchExchangeRate() {
+      const storedData = localStorage.getItem('exchangeRateData');
+      const today = new Date().toISOString().split('T')[0];
+      if (storedData) {
+        try {
+          const dataObj = JSON.parse(storedData);
+          if (dataObj.date === today && dataObj.rate && dataObj.gbpRate) {
+            exchangeRate = dataObj.rate;
+            gbpRate = dataObj.gbpRate;
+            updateExchangeRateDisplay();
+            recalcAfterRate();
+            return;
+          }
+        } catch (e) {}
+      }
+      try {
+        const response = await fetch('https://v6.exchangerate-api.com/v6/698224ad289e31ebdc0addb4/latest/USD');
+        const data = await response.json();
+        // USD -> INR (unchanged adjustment)
+        exchangeRate = data.conversion_rates.INR - 2 - 0.4199;
+        // GBP -> INR = (INR per USD) / (GBP per USD), then minus ₹5 as requested
+        const gbpToInrRaw = data.conversion_rates.INR / data.conversion_rates.GBP;
+        gbpRate = gbpToInrRaw - 5;
+        localStorage.setItem('exchangeRateData', JSON.stringify({ rate: exchangeRate, gbpRate: gbpRate, date: today }));
+        updateExchangeRateDisplay();
+        recalcAfterRate();
+        showNotification('Exchange rate updated! 🌟', 'success');
+      } catch (error) {
+        document.getElementById('exchangeRate').innerHTML = `
+          <i class="fas fa-exclamation-triangle"></i>
+          Exchange Rate Fetch Failed. Please try again.
+        `;
+        showNotification('Failed to fetch exchange rate ❌', 'error');
+      }
+    }
+
+    function updateExchangeRateDisplay() {
+      const el = document.getElementById('exchangeRate');
+      if (!el) return;
+      const caret = `<i class="fas fa-chevron-down menu-caret"></i>`;
+      if (isUK()) {
+        el.innerHTML = `
+          <i class="fas fa-exchange-alt"></i>
+          Current Exchange Rate: 1 GBP = ₹${gbpRate.toFixed(2)}
+          ${caret}
+        `;
+      } else {
+        el.innerHTML = `
+          <i class="fas fa-exchange-alt"></i>
+          Current Exchange Rate: 1 USD = ₹${exchangeRate.toFixed(2)}
+          ${caret}
+        `;
+      }
+    }
+
+    function recalcAfterRate() {
+      const bp = (document.getElementById('basePrice').value || '').trim();
+      const wt = (document.getElementById('weight').value || '').trim();
+      if (bp !== '' || wt !== '') calculatePrice();
+      else calculateEbayFee();
+    }
+
+    function showNotification(message, type = 'success') {
+      const notification = document.createElement('div');
+      notification.className = `notification ${type}`;
+      notification.innerHTML = `
+        <i class="fas fa-${type === 'success' ? 'check-circle' : 'exclamation-circle'}"></i>
+        <span>${message}</span>
+      `;
+      document.body.appendChild(notification);
+
+      setTimeout(() => {
+        notification.remove();
+      }, 3500);
+    }
+
+    // ===== Math Expression Support for Price & Weight =====
+    // Supports: 50x2, 50*2, 50X2, 50×2, 100+20, 100-20, 100/2, 100÷2, 50%10, (50+50)*2, 2^3
+    function safeEvaluateExpression(expr) {
+      if (expr === null || expr === undefined) return 0;
+      let str = String(expr).trim();
+      if (str === '') return 0;
+      str = str.replace(/,/g, '').replace(/\s+/g, '');
+      str = str.replace(/×/g, '*').replace(/÷/g, '/');
+      str = str.replace(/x/gi, '*');
+      if (!/^[0-9+\-*/%.()^]+$/.test(str)) return NaN;
+      str = str.replace(/\^/g, '**');
+      str = str.replace(/\*\*/g, '__POW__');
+      if (/[*/]{2,}/.test(str)) return NaN;
+      str = str.replace(/__POW__/g, '**');
+      if (/^[+*/%)]/.test(str)) return NaN;
+      if (/[+\-*/(%]$/.test(str)) return NaN;
+      try {
+        const result = Function('"use strict"; return (' + str + ')')();
+        if (typeof result !== 'number' || !isFinite(result)) return NaN;
+        return result;
+      } catch (e) {
+        return NaN;
+      }
+    }
+
+    function parseMathField(id) {
+      const el = document.getElementById(id);
+      if (!el) return 0;
+      const raw = el.value;
+      if (raw.trim() === '') return 0;
+      if (/^[0-9.]+$/.test(raw.trim().replace(/,/g,''))) {
+        return parseFloat(raw.replace(/,/g,'')) || 0;
+      }
+      const evaluated = safeEvaluateExpression(raw);
+      if (!isNaN(evaluated)) return evaluated;
+      const fallback = parseFloat(raw);
+      return isNaN(fallback) ? 0 : fallback;
+    }
+    // ===== End Math Support =====
+
+    // ===== Shipping price tables (unchanged) =====
+    function getShipGlobalPrice(weight) {
+      if (weight <= 0) return 0;
+      // ShipGlobal Packet rates (1g to 5000g), 50g slabs:
+      // 1-49g = 499.7, 50-99g = 533.92, 100-149g = 616.52, ... up to 4950-4999g
+      const rates = [
+        499.7, 533.92, 616.52, 663.72, 768.74, 907.19, 1045.65, 1184.1, 1257.35, 1330.61,
+        1403.86, 1477.11, 1550.37, 1623.62, 1696.87, 1770.13, 1843.38, 1916.63, 1989.88, 2063.14,
+        2136.39, 2209.64, 2282.9, 2356.15, 2429.4, 2502.66, 2575.91, 2649.16, 2722.42, 2795.67,
+        2868.92, 2942.18, 3015.43, 3088.68, 3161.94, 3235.19, 3308.44, 3381.69, 3454.95, 3528.2,
+        3601.45, 3674.71, 3747.96, 3821.21, 3894.47, 3967.72, 4040.97, 4114.23, 4187.48, 4260.73,
+        4333.99, 4407.24, 4480.49, 4553.75, 4627, 4700.25, 4773.5, 4846.76, 4920.01, 4993.26,
+        5066.52, 5139.77, 5213.02, 5286.28, 5359.53, 5432.78, 5506.04, 5579.29, 5652.54, 5725.8,
+        5799.05, 5872.3, 5945.56, 6018.81, 6092.06, 6165.31, 6238.57, 6311.82, 6385.07, 6458.33,
+        6531.58, 6604.83, 6678.09, 6751.34, 6824.59, 6897.85, 6971.1, 7044.35, 7117.61, 7190.86,
+        7264.11, 7337.37, 7410.62, 7483.87, 7557.12, 7630.38, 7703.63, 7776.88, 7850.14, 7923.39,
+      ];
+      let idx = Math.floor(weight / 50);
+      if (idx < 0) idx = 0;
+      if (idx > rates.length - 1) idx = rates.length - 1;
+      return rates[idx];
+    }
+
+    function getIndiaPostPrice(weight) {
+      if (weight <= 0) return 0;
+      // IndiaPost Tracked Packet rates (50g slabs, 1g to 5000g).
+      // Index = floor(weight / 50): 49g -> 0 (472), 50g -> 1 (513), 5000g clamps to last.
+      const rates = [
+        472, 513, 555, 596, 637, 679, 720, 761, 803, 844,          // 1-499g
+        885, 927, 968, 1009, 1051, 1092, 1133, 1175, 1216, 1257,   // 500-999g
+        1299, 1340, 1381, 1423, 1464, 1505, 1547, 1588, 1629, 1671, // 1000-1499g
+        1712, 1753, 1795, 1836, 1877, 1919, 1960, 2001, 2043, 2084, // 1500-1999g
+        2125, 2167, 2208, 2249, 2291, 2332, 2373, 2415, 2456, 2497, // 2000-2499g
+        2539, 2580, 2621, 2663, 2704, 2745, 2787, 2828, 2869, 2911, // 2500-2999g
+        2952, 2993, 3035, 3076, 3117, 3159, 3200, 3241, 3283, 3324, // 3000-3499g
+        3365, 3407, 3448, 3489, 3531, 3572, 3613, 3655, 3696, 3737, // 3500-3999g
+        3779, 3820, 3861, 3903, 3944, 3985, 4027, 4068, 4109, 4151, // 4000-4499g
+        4192, 4233, 4275, 4316, 4357, 4399, 4440, 4481, 4523, 4564  // 4500-4999g
+      ];
+      let idx = Math.floor(weight / 50);
+      if (idx < 0) idx = 0;
+      if (idx > rates.length - 1) idx = rates.length - 1; // 5000g -> last slab
+      return rates[idx];
+    }
+
+    function calculatePrice() {
+      const basePrice = parseMathField('basePrice');
+      let weight = parseMathField('weight');
+      let shippingPrice = 0;
+
+      if (currentService === 'shipglobal') {
+        if (weight > 5000) {
+          showNotification('Weight limit is 5kg (5000g) ⚠️', 'error');
+          document.getElementById('weight').value = 5000;
+          weight = 5000;
+        }
+        shippingPrice = getShipGlobalPrice(weight);
+      } else {
+        if (weight > 5000) {
+          showNotification('Weight limit is 5kg (5000g) ⚠️', 'error');
+          document.getElementById('weight').value = 5000;
+          weight = 5000;
+        }
+        shippingPrice = getIndiaPostPrice(weight);
+      }
+
+      renderPriceResults(shippingPrice, basePrice + shippingPrice);
+    }
+
+    function renderPriceResults(shippingPrice, finalPriceINR) {
+      const rate = activeRate();
+      const finalPriceForeign = rate > 0 ? finalPriceINR / rate : 0;
+      const code = currencyCode();
+      const sym = currencySymbol();
+      const icon = currencyIcon();
+
+      document.getElementById('shippingPrice').innerHTML = `
+        <span><i class="fas fa-plane-departure"></i>Shipping Price</span>
+        <span>₹${shippingPrice.toFixed(2)}</span>
+      `;
+      document.getElementById('finalPriceINR').innerHTML = `
+        <span><i class="fas fa-rupee-sign"></i>Final Price (INR)</span>
+        <span>₹${finalPriceINR.toFixed(2)}</span>
+      `;
+      document.getElementById('finalPriceUSD').innerHTML = `
+        <span><i class="fas ${icon}"></i>Final Price (${code})</span>
+        <span>${sym}${finalPriceForeign.toFixed(2)}</span>
+      `;
+
+      document.getElementById('itemCost').value = finalPriceForeign.toFixed(2);
+      calculateEbayFee();
+      saveAllFields();
+    }
+
+    function updateAdRate(value) {
+      document.getElementById('adRateValue').textContent = `${parseFloat(value).toFixed(1)}%`;
+      calculateEbayFee();
+    }
+
+    function snapAdRate() {
+      const slider = document.getElementById('adRate');
+      let value = parseFloat(slider.value);
+      const snapPoints = [0, 5, 12.5];
+      let nearest = snapPoints.reduce((prev, curr) => {
+         return (Math.abs(curr - value) < Math.abs(prev - value) ? curr : prev);
+      }, snapPoints[0]);
+      slider.value = nearest;
+      updateAdRate(nearest);
+    }
+
+    function calculateEbayFee() {
+      const itemCost = parseFloat(document.getElementById('itemCost').value) || 0;
+      const soldPrice = parseFloat(document.getElementById('soldPrice').value) || 0;
+      const adRate = parseFloat(document.getElementById('adRate').value) || 0;
+
+      const fvfRate = 13.25 / 100;
+      const transactionFee = soldPrice < 10 ? 0.30 : 0.40;
+
+      const fvf = soldPrice * fvfRate + 0.05;
+      const adFee = (soldPrice * adRate) / 100;
+      const totalFee = fvf + transactionFee + adFee;
+
+      // Same profit logic as before (unchanged numbers)
+      const profit = soldPrice - itemCost - totalFee - 0.75;
+
+      const sym = currencySymbol();
+
+      document.getElementById('totalFVF').innerHTML = `
+        <span><i class="fas fa-percentage"></i>Final Value Fee</span>
+        <span>${sym}${fvf.toFixed(2)}</span>
+      `;
+      document.getElementById('transactionFee').innerHTML = `
+        <span><i class="fas fa-credit-card"></i>Transaction Fee</span>
+        <span>${sym}${transactionFee.toFixed(2)}</span>
+      `;
+      document.getElementById('adFee').innerHTML = `
+        <span><i class="fas fa-bullhorn"></i>Promoted Ad Fee</span>
+        <span>${sym}${adFee.toFixed(2)}</span>
+      `;
+      document.getElementById('totalFee').innerHTML = `
+        <span><i class="fas fa-receipt"></i>Total Fee</span>
+        <span>${sym}${totalFee.toFixed(2)}</span>
+      `;
+
+      const profitElement = document.getElementById('profit');
+      if (isUK()) {
+        // UK mode: show GBP first, then the USD equivalent beside it
+        const profitUSD = exchangeRate > 0 ? profit * (gbpRate / exchangeRate) : 0;
+        profitElement.innerHTML = `
+          <i class="fas fa-chart-line"></i>
+          <span>Profit After Fees: £${profit.toFixed(2)} <span class="profit-alt">($${profitUSD.toFixed(2)})</span></span>
+        `;
+      } else {
+        // US mode: exactly the original display
+        profitElement.innerHTML = `
+          <i class="fas fa-chart-line"></i>
+          <span>Profit After Fees: $${profit.toFixed(2)}</span>
+        `;
+      }
+      profitElement.className = `profit ${profit >= 0 ? 'positive' : 'negative'}`;
+    }
+
+    document.getElementById('adRate').addEventListener('change', snapAdRate);
+
+    // ===== MARKET SELECTION (US / UK) =====
+    function updateCurrencyLabels() {
+      const code = currencyCode();
+      const ic = document.getElementById('itemCostLabel');
+      const sp = document.getElementById('soldPriceLabel');
+      if (ic) ic.textContent = `Item Cost (${code})`;
+      if (sp) sp.textContent = `Sold Price (${code})`;
+    }
+
+    function toggleMarketMenu(e) {
+      if (e) e.stopPropagation();
+      const menu = document.getElementById('marketMenu');
+      const pill = document.getElementById('exchangeRate');
+      const scrim = document.getElementById('marketScrim');
+      if (!menu) return;
+      const willOpen = !menu.classList.contains('open');
+      menu.classList.toggle('open', willOpen);
+      if (pill) pill.classList.toggle('menu-open', willOpen);
+      if (scrim) scrim.classList.toggle('open', willOpen);
+    }
+
+    function closeMarketMenu() {
+      const menu = document.getElementById('marketMenu');
+      const pill = document.getElementById('exchangeRate');
+      const scrim = document.getElementById('marketScrim');
+      if (menu) menu.classList.remove('open');
+      if (pill) pill.classList.remove('menu-open');
+      if (scrim) scrim.classList.remove('open');
+    }
+
+    function selectMarket(market) {
+      currentMarket = market;
+      document.querySelectorAll('.market-option').forEach(c => c.classList.remove('active'));
+      const el = document.getElementById('market-' + market);
+      if (el) el.classList.add('active');
+      closeMarketMenu();
+      updateExchangeRateDisplay();
+      updateCurrencyLabels();
+      calculatePrice();
+      saveAllFields();
+    }
+
+    function applySavedMarketUI() {
+      document.querySelectorAll('.market-option').forEach(c => c.classList.remove('active'));
+      const el = document.getElementById('market-' + currentMarket);
+      if (el) el.classList.add('active');
+      updateCurrencyLabels();
+      updateExchangeRateDisplay();
+    }
+
+    // Close the floating menu when clicking anywhere outside the pill / menu
+    document.addEventListener('click', (e) => {
+      const wrap = document.querySelector('.exchange-wrap');
+      if (wrap && !wrap.contains(e.target)) closeMarketMenu();
+    });
+
+    // ===== SERVICE LOGIC (unchanged behaviour) =====
+    function selectNewService(service) {
+      currentService = service;
+      localStorage.setItem('selectedShippingService', service);
+      document.querySelectorAll('.service-card').forEach(c => c.classList.remove('active'));
+      document.getElementById('card-' + service).classList.add('active');
+      calculatePrice();
+      saveAllFields();
+    }
+
+    function applySavedServiceUI() {
+      const saved = localStorage.getItem('selectedShippingService');
+      if (saved) currentService = saved;
+      document.querySelectorAll('.service-card').forEach(c => c.classList.remove('active'));
+      const el = document.getElementById('card-' + currentService);
+      if (el) el.classList.add('active');
+    }
+
+    const FIELD_IDS_NEW = ['basePrice','weight','itemCost','soldPrice','adRate'];
+    function saveAllFields() {
+      const data = {};
+      FIELD_IDS_NEW.forEach(id => {
+        const el = document.getElementById(id);
+        if (el) data[id] = el.value;
+      });
+      data['selectedShippingService'] = currentService;
+      localStorage.setItem('calculatorFields', JSON.stringify(data));
+      localStorage.setItem('selectedShippingService', currentService);
+    }
+    function restoreAllFields() {
+      try {
+        const raw = localStorage.getItem('calculatorFields');
+        if (raw) {
+          const data = JSON.parse(raw);
+          FIELD_IDS_NEW.forEach(id => {
+            if (data[id] !== undefined) {
+              const el = document.getElementById(id);
+              if (el) el.value = data[id];
+            }
+          });
+          if (data['selectedShippingService']) currentService = data['selectedShippingService'];
+        }
+        const svc = localStorage.getItem('selectedShippingService');
+        if (svc) currentService = svc;
+        applySavedServiceUI();
+        applySavedMarketUI();
+        const adRateEl = document.getElementById('adRate');
+        if (adRateEl && adRateEl.value) {
+          document.getElementById('adRateValue').textContent = parseFloat(adRateEl.value).toFixed(1) + '%';
+        }
+      } catch(e) {}
+    }
+
+    // Auto-save on input
+    document.addEventListener('DOMContentLoaded', () => {
+      restoreAllFields();
+      FIELD_IDS_NEW.forEach(id => {
+        const el = document.getElementById(id);
+        if (el) {
+          el.addEventListener('input', () => {
+            saveAllFields();
+          });
+        }
+      });
+    });
+
+    window.onload = () => {
+      restoreAllFields();
+      applySavedServiceUI();
+      applySavedMarketUI();
+      fetchExchangeRate();
+    }
+  </script>
+
+  <!-- ===== VISUAL-ONLY ENHANCEMENTS — no calculation, text or logic changes ===== -->
+  <script>
+    (function () {
+      // 1) Gold fill on the ad-rate slider track (cosmetic only)
+      function syncSlider() {
+        const s = document.getElementById('adRate');
+        if (!s) return;
+        const min = parseFloat(s.min) || 0;
+        const max = parseFloat(s.max) || 100;
+        const p = ((parseFloat(s.value) - min) / (max - min)) * 100;
+        s.style.setProperty('--fill', Math.max(0, Math.min(100, p)) + '%');
+      }
+      document.addEventListener('input', e => { if (e.target && e.target.id === 'adRate') syncSlider(); });
+      document.addEventListener('change', e => { if (e.target && e.target.id === 'adRate') syncSlider(); });
+      document.addEventListener('DOMContentLoaded', syncSlider);
+      window.addEventListener('load', syncSlider);
+      setTimeout(syncSlider, 300);
+
+      // 2) Cursor spotlight on cards (cosmetic only)
+      document.querySelectorAll('.card').forEach(card => {
+        card.addEventListener('mousemove', e => {
+          const r = card.getBoundingClientRect();
+          card.style.setProperty('--mx', (e.clientX - r.left) + 'px');
+          card.style.setProperty('--my', (e.clientY - r.top) + 'px');
+        });
+      });
+
+      // 3) Reveal on scroll (cosmetic only)
+      if ('IntersectionObserver' in window) {
+        const io = new IntersectionObserver(entries => {
+          entries.forEach(en => { if (en.isIntersecting) { en.target.classList.add('in'); io.unobserve(en.target); } });
+        }, { threshold: 0.12 });
+        document.querySelectorAll('.reveal').forEach(el => io.observe(el));
+      } else {
+        document.querySelectorAll('.reveal').forEach(el => el.classList.add('in'));
+      }
+    })();
+  </script>
+
+  <!-- ===== TAP-TO-COPY LOGO — copies live (realtime) values on click ===== -->
+  <script>
+    function copyCalcSummary() {
+      // Copy what the user ACTUALLY typed (e.g. "50x2"), not the evaluated result
+      const priceRaw = (document.getElementById('basePrice').value || '').trim();
+      const weightRaw = (document.getElementById('weight').value || '').trim();
+      const price = priceRaw !== '' ? priceRaw : '0';
+      const weight = weightRaw !== '' ? weightRaw : '0';
+      const adRate = parseFloat(document.getElementById('adRate').value) || 0;
+      const service = (typeof currentService !== 'undefined' && currentService === 'indiapost')
+        ? 'IndiaPost Tracked Packet'
+        : 'ShipGlobal Packet';
+
+      // Live exchange rate of the active market (realtime)
+      const rate = (typeof activeRate === 'function') ? activeRate() : 0;
+      const code = (typeof currencyCode === 'function') ? currencyCode() : 'USD';
+      const rateText = rate > 0 ? `1 ${code} = ₹${rate.toFixed(2)}` : 'Not loaded yet';
+
+      const text =
+`Calculate This Final List Price:-
+
+Product Price - ${price}
+Weight - ${weight}
+Ad rate - ${(Math.round(adRate * 10) / 10)}%
+Service - ${service}
+Current Exchange Rate - ${rateText}`;
+
+      function done(ok) {
+        if (ok) showNotification('Summary copied to clipboard! ✅', 'success');
+        else showNotification('Copy failed — please try again ❌', 'error');
+      }
+
+      function fallbackCopy() {
+        try {
+          const ta = document.createElement('textarea');
+          ta.value = text;
+          ta.style.position = 'fixed';
+          ta.style.opacity = '0';
+          document.body.appendChild(ta);
+          ta.focus();
+          ta.select();
+          const ok = document.execCommand('copy');
+          ta.remove();
+          done(ok);
+        } catch (e) {
+          done(false);
+        }
+      }
+
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(() => done(true)).catch(fallbackCopy);
+      } else {
+        fallbackCopy();
+      }
+    }
+  </script>
+<!-- ===== LABEL TOOL: floating launcher + side window (isolated from calculator) ===== -->
+<div id="ltLauncher" class="lt-launcher" title="Open Label Tool" role="button" tabindex="0">
+  <i class="fas fa-tags"></i><span>Label Tool</span>
+</div>
+<div id="ltBackdrop" class="lt-backdrop"></div>
+<aside id="ltPanel" class="lt-panel" aria-hidden="true">
+  <div class="lt-head">
+    <i class="fas fa-tags" style="color:var(--gold-2)"></i>
+    <h3>Label Tool</h3>
+    <div class="lt-x" id="ltClose" title="Close"><i class="fas fa-times"></i></div>
+  </div>
+  <div class="lt-body">
+    <div class="lt-sub">
+      CN22 label upload karo — <b>TO address upar</b> aa jayega aur <b>FROM (return) address QR code</b> ban jayega with
+      "Scan to Get RETURN ADDRESS". Ek saath multiple PDFs bhi chalao.
+    </div>
+    <div class="lt-drop" id="ltDrop">
+      <i class="fas fa-file-pdf"></i>
+      <b>PDF yahan drop karo ya click karo</b>
+      <span>Sirf .pdf — multiple allowed</span>
+    </div>
+    <input id="ltInput" type="file" accept="application/pdf,.pdf" multiple hidden>
+    <div id="ltList" class="lt-list"></div>
+  </div>
+  <div class="lt-foot">Sirf isi CN22 label format ke PDFs support hain. Format match na ho to wo reject ho jayega.</div>
+</aside>
+
+<script src="https://cdn.jsdelivr.net/npm/pdf-lib@1.17.1/dist/pdf-lib.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.min.js"></script>
+<script>
+/* ===== LABEL TOOL logic (scoped; does not touch calculator) ===== */
+(function () {
+  'use strict';
+
+  // CN22 template geometry (top-left coords, A4 595 x 842)
+  var FROM_BOX = [298, 104, 588, 213];   // top box (original FROM)
+  var TO_BOX   = [298, 213, 588, 350];   // bottom box (original TO)
+  var TEXT_X0  = 333;
+  var LEFT_STRIP = 298;
+  var RIGHT_X  = 588;
+  var CAPTION  = 'Scan to Get RETURN ADDRESS';
+  var WORKER_SRC = 'https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.worker.min.js';
+
+  function libsReady() { return !!(window.PDFLib && window.qrcode && window.pdfjsLib); }
+  function waitLibs(cb) {
+    if (libsReady()) return cb();
+    var tries = 0;
+    var t = setInterval(function () {
+      if (libsReady()) { clearInterval(t); cb(); }
+      else if (++tries > 200) { clearInterval(t); cb(); }
+    }, 150);
+  }
+
+  // ---------- UI wiring ----------
+  var panel    = document.getElementById('ltPanel');
+  var backdrop = document.getElementById('ltBackdrop');
+  var launcher = document.getElementById('ltLauncher');
+  var closeBtn = document.getElementById('ltClose');
+  var drop     = document.getElementById('ltDrop');
+  var input    = document.getElementById('ltInput');
+  var list     = document.getElementById('ltList');
+
+  function openPanel()  { panel.classList.add('open'); backdrop.classList.add('open'); panel.setAttribute('aria-hidden', 'false'); }
+  function closePanel() { panel.classList.remove('open'); backdrop.classList.remove('open'); panel.setAttribute('aria-hidden', 'true'); }
+
+  launcher.addEventListener('click', openPanel);
+  launcher.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openPanel(); } });
+  closeBtn.addEventListener('click', closePanel);
+  backdrop.addEventListener('click', closePanel);
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closePanel(); });
+
+  drop.addEventListener('click', function () { input.click(); });
+  ['dragover', 'dragenter'].forEach(function (ev) {
+    drop.addEventListener(ev, function (e) { e.preventDefault(); drop.classList.add('drag'); });
+  });
+  ['dragleave', 'drop'].forEach(function (ev) {
+    drop.addEventListener(ev, function (e) { e.preventDefault(); drop.classList.remove('drag'); });
+  });
+  drop.addEventListener('drop', function (e) {
+    var f = e.dataTransfer && e.dataTransfer.files;
+    if (f && f.length) handleFiles(f);
+  });
+  input.addEventListener('change', function () {
+    if (input.files && input.files.length) handleFiles(input.files);
+    input.value = '';
+  });
+
+  function esc(s) {
+    return String(s).replace(/[&<>"]/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c];
+    });
+  }
+  function addRow(name) {
+    var el = document.createElement('div');
+    el.className = 'lt-item';
+    el.innerHTML = '<div class="lt-name">' + esc(name) + '</div>' +
+                   '<div class="lt-status wait"><span class="lt-spin"></span> Processing...</div>';
+    list.appendChild(el);
+    return el;
+  }
+  function setStatus(row, cls, html) {
+    var st = row.querySelector('.lt-status');
+    st.className = 'lt-status ' + cls;
+    st.innerHTML = html;
+  }
+
+  function handleFiles(files) {
+    waitLibs(function () {
+      if (!libsReady()) {
+        var el = addRow('Libraries');
+        setStatus(el, 'err', '<i class="fas fa-times-circle"></i> Internet chahiye — PDF libraries load nahi hui');
+        return;
+      }
+      Array.prototype.forEach.call(files, processFile);
+    });
+  }
+
+  async function processFile(file) {
+    var row = addRow(file.name);
+    if (!/\.pdf$/i.test(file.name) && file.type !== 'application/pdf') {
+      setStatus(row, 'err', '<i class="fas fa-times-circle"></i> Sirf PDF allowed');
+      return;
+    }
+    try {
+      var buf = await file.arrayBuffer();
+      var res = await extractLabel(buf);
+      if (!res.ok) {
+        setStatus(row, 'err', '<i class="fas fa-exclamation-circle"></i> ' + esc(res.reason));
+        return;
+      }
+      var outBytes = await buildLabel(buf, res.pages);
+      var blob = new Blob([outBytes], { type: 'application/pdf' });
+      var url = URL.createObjectURL(blob);
+      var base = file.name.replace(/\.pdf$/i, '');
+      setStatus(row, 'ok', '<i class="fas fa-check-circle"></i> Ready — ' + res.pages.length + ' page(s)');
+      var a = document.createElement('a');
+      a.className = 'lt-dl';
+      a.href = url;
+      a.download = base + '_return-qr.pdf';
+      a.innerHTML = '<i class="fas fa-download"></i> Download';
+      row.appendChild(a);
+    } catch (err) {
+      setStatus(row, 'err', '<i class="fas fa-times-circle"></i> Error: ' + esc(err && err.message ? err.message : err));
+    }
+  }
+
+  // ---------- extract FROM / TO per page (pdf.js) ----------
+  async function extractLabel(arrayBuffer) {
+    var pdfjsLib = window.pdfjsLib;
+    try { pdfjsLib.GlobalWorkerOptions.workerSrc = WORKER_SRC; } catch (e) {}
+    // IMPORTANT: pdf.js transfers (detaches) the buffer it is given, so hand it an
+    // independent COPY and keep the original intact for pdf-lib later.
+    var srcBytes = (arrayBuffer instanceof Uint8Array) ? arrayBuffer : new Uint8Array(arrayBuffer);
+    var safeCopy = new Uint8Array(srcBytes); // fresh copy with its own buffer
+    var doc = await pdfjsLib.getDocument({ data: safeCopy }).promise;
+    var pages = [];
+    for (var p = 1; p <= doc.numPages; p++) {
+      var page = await doc.getPage(p);
+      var vp = page.getViewport({ scale: 1 });
+      var H = vp.height, W = vp.width;
+      var tc = await page.getTextContent();
+      var F = [], T = [];
+      tc.items.forEach(function (it) {
+        var s = (it.str || '').trim();
+        if (!s) return;
+        var tr = it.transform;
+        if (Math.abs(tr[1]) > 0.001 || Math.abs(tr[2]) > 0.001) return; // skip rotated labels
+        var x = tr[4], ytl = H - tr[5];
+        if (x > TEXT_X0) {
+          if (ytl > 100 && ytl < 213) F.push([ytl, x, s]);
+          else if (ytl >= 213 && ytl < 350) T.push([ytl, x, s]);
+        }
+      });
+      F.sort(function (a, b) { return a[0] - b[0] || a[1] - b[1]; });
+      T.sort(function (a, b) { return a[0] - b[0] || a[1] - b[1]; });
+      pages.push({
+        W: W, H: H,
+        from: F.map(function (x) { return x[2]; }),
+        to: T.map(function (x) { return x[2]; })
+      });
+    }
+    if (!pages.length) return { ok: false, reason: 'PDF khali hai' };
+    var valid = pages.filter(function (pg) { return pg.from.length >= 3 && pg.to.length >= 3; });
+    if (!valid.length) return { ok: false, reason: 'Format match nahi hua — FROM/TO address nahi mile' };
+    var sizeOk = pages.some(function (pg) { return Math.abs(pg.W - 595) < 8 && Math.abs(pg.H - 842) < 8; });
+    if (!sizeOk) return { ok: false, reason: 'Format galat — page A4 label jaisa nahi hai' };
+    return { ok: true, pages: pages };
+  }
+
+  // ---------- QR PNG (qrcode-generator + canvas) ----------
+  function qrPngBase64(text) {
+    var qr = window.qrcode(0, 'M');
+    qr.addData(text);
+    qr.make();
+    var count = qr.getModuleCount();
+    var scale = 8, margin = 2;
+    var size = (count + margin * 2) * scale;
+    var cv = document.createElement('canvas');
+    cv.width = cv.height = size;
+    var ctx = cv.getContext('2d');
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(0, 0, size, size);
+    ctx.fillStyle = '#000000';
+    for (var r = 0; r < count; r++) {
+      for (var c = 0; c < count; c++) {
+        if (qr.isDark(r, c)) ctx.fillRect((c + margin) * scale, (r + margin) * scale, scale, scale);
+      }
+    }
+    return cv.toDataURL('image/png').split(',')[1];
+  }
+
+  // ---------- build modified PDF (pdf-lib) ----------
+  async function buildLabel(arrayBuffer, pages) {
+    var PDFLib = window.PDFLib;
+    var pdf = await PDFLib.PDFDocument.load(arrayBuffer);
+    var bold = await pdf.embedFont(PDFLib.StandardFonts.HelveticaBold);
+    var reg  = await pdf.embedFont(PDFLib.StandardFonts.Helvetica);
+    var black = PDFLib.rgb(0, 0, 0), white = PDFLib.rgb(1, 1, 1);
+    var pdfPages = pdf.getPages();
+
+    for (var i = 0; i < pdfPages.length; i++) {
+      var page = pdfPages[i];
+      var data = pages[i];
+      if (!data || data.from.length < 3 || data.to.length < 3) continue; // skip non-label pages
+      var H = page.getHeight();
+
+      var wipes = [
+        [TEXT_X0 + 1, FROM_BOX[1] + 1, RIGHT_X - 1, FROM_BOX[3] - 1],
+        [TEXT_X0 + 1, TO_BOX[1] + 1, RIGHT_X - 1, TO_BOX[3] - 1],
+        [LEFT_STRIP + 1, FROM_BOX[1] + 1, TEXT_X0 - 1, FROM_BOX[3] - 1],
+        [LEFT_STRIP + 1, TO_BOX[1] + 1, TEXT_X0 - 1, TO_BOX[3] - 1]
+      ];
+      wipes.forEach(function (r) {
+        page.drawRectangle({ x: r[0], y: H - r[3], width: r[2] - r[0], height: r[3] - r[1], color: white, borderWidth: 0 });
+      });
+
+      // TOP box -> TO address (+ rotated label)
+      page.drawText('TO (11)', { x: 315, y: H - (FROM_BOX[3] - 18), size: 6.5, font: reg, color: black, rotate: PDFLib.degrees(90) });
+      var y = H - (FROM_BOX[1] + 15);
+      data.to.forEach(function (line) {
+        page.drawText(line, { x: TEXT_X0 + 8, y: y, size: 9.5, font: bold, color: black });
+        y -= 12.5;
+      });
+
+      // BOTTOM box -> QR(return address) + caption (+ rotated label)
+      page.drawText('FROM (10)', { x: 315, y: H - (TO_BOX[3] - 18), size: 6.5, font: reg, color: black, rotate: PDFLib.degrees(90) });
+      var img = await pdf.embedPng(qrPngBase64(data.from.join('\n')));
+      var cx = (TEXT_X0 + 6 + RIGHT_X) / 2, qsize = 80, qTop = TO_BOX[1] + 12;
+      page.drawImage(img, { x: cx - qsize / 2, y: H - (qTop + qsize), width: qsize, height: qsize });
+      var capSize = 8.5, capW = bold.widthOfTextAtSize(CAPTION, capSize);
+      page.drawText(CAPTION, { x: cx - capW / 2, y: H - (qTop + qsize + 15), size: capSize, font: bold, color: black });
+    }
+    return await pdf.save();
+  }
+
+  // expose for testing
+  window.__LT = { extractLabel: extractLabel, buildLabel: buildLabel, processFile: processFile, qrPngBase64: qrPngBase64 };
+})();
+
+</script>
+</body>
+</html>
